@@ -1,0 +1,28 @@
+# Virtual environments (multi-GB)
+.venv/
+.venv-*/
+
+# Results (mounted as volume)
+results/
+
+# Data (mounted as volume)
+data/
+
+# Git
+.git/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Caches
+__pycache__/
+__triton_cache__/
+*.egg-info/
+
+# Plots
+plots/

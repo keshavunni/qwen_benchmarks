@@ -1,0 +1,48 @@
+{
+  "run_id": "20260222_112558_vllm",
+  "tier": "tier2",
+  "timestamp": "2026-02-22T11:25:58.999416+00:00",
+  "settings": {
+    "engine": "vllm",
+    "precisions": [
+      "fp8"
+    ],
+    "prompt_lengths": [
+      "short",
+      "medium",
+      "long"
+    ],
+    "batch_sizes": {
+      "fp8": [
+        96
+      ]
+    },
+    "iterations": 10,
+    "warmup": 5,
+    "output_tokens": 128,
+    "enforce_eager": true,
+    "max_model_len": 2048,
+    "gpu_memory_utilization": 0.85
+  },
+  "environment": {
+    "host": {
+      "hostname": "keshav-PC",
+      "os": "Linux",
+      "os_version": "6.8.0-100-generic",
+      "python": "3.10.12"
+    },
+    "torch": {
+      "version": "2.9.1+cu128",
+      "cuda_version": "12.8",
+      "cudnn_version": "91002"
+    },
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 5070",
+      "compute_capability": "12.0",
+      "sm": "sm_120",
+      "total_memory_mb": 11773,
+      "driver_version": "575.57.08"
+    },
+    "transformers_version": "4.57.6"
+  }
+}

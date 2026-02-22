@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.venv/
+.venv-*/
+
+# Data and raw results (large, regenerable)
+data/synthetic/*.json
+data/sharegpt/
+results/raw/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# CUDA/Triton artifacts
+*.cubin
+*.ptx
+*.so
+__triton_cache__/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# uv
+uv.lock
+
+#plots
+plots/

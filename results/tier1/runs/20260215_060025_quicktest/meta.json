@@ -1,0 +1,33 @@
+{
+  "run_id": "20260215_060025_quicktest",
+  "tier": "tier1",
+  "timestamp": "2026-02-15T06:00:25+00:00",
+  "settings": {
+    "precisions": ["fp16"],
+    "backends": ["hf-eager"],
+    "prompt_lengths": ["medium"],
+    "batch_sizes": {"fp16": [1]},
+    "iterations": 5,
+    "warmup": 5,
+    "output_tokens": 128
+  },
+  "environment": {
+    "host": {
+      "os": "Linux",
+      "os_version": "6.8.0-94-generic"
+    },
+    "torch": {
+      "version": "2.7.0.dev20250601+cu128",
+      "cuda_version": "12.8"
+    },
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 5070",
+      "compute_capability": "12.0",
+      "sm": "sm_120",
+      "total_memory_mb": 12288,
+      "driver_version": "575.57.08"
+    },
+    "transformers_version": "4.51"
+  },
+  "note": "Retroactively created from JSONL data — quick test run (5 iterations, fp16 eager only)"
+}

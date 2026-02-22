@@ -1,0 +1,56 @@
+# Docker fallback for TensorRT-LLM when native pip install fails
+# (e.g. missing mpi.h, PyTorch C++ ABI mismatches).
+#
+# Build:
+#   docker build -t qbench-trtllm -f envs/Dockerfile.trtllm .
+#
+# Run:
+#   docker run --gpus all \
+#       -v $(pwd)/results:/workspace/results \
+#       -v $(pwd)/data:/workspace/data \
+#       qbench-trtllm python scripts/run_tier2_trtllm.py --precision fp16
+#
+#   # Smoke test:
+#   docker run --gpus all \
+#       -v $(pwd)/results:/workspace/results \
+#       -v $(pwd)/data:/workspace/data \
+#       qbench-trtllm python scripts/run_tier2_trtllm.py \
+#           --iterations 1 --warmup 0 --batch-sizes 1 \
+#           --prompt-lengths short --precision fp16
+
+FROM nvidia/cuda:12.8.0-devel-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+
+# System deps (includes MPI headers needed by tensorrt-llm)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        python3.10 python3.10-dev python3.10-venv python3-pip \
+        libopenmpi-dev curl ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+# Make python3.10 the default
+RUN update-alternatives --install /usr/bin/python python /usr/bin/python3.10 1 && \
+    update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.10 1
+
+# Install uv
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+ENV PATH="/root/.local/bin:$PATH"
+
+WORKDIR /workspace
+
+# Copy project files
+COPY pyproject.toml .
+COPY src/ src/
+COPY configs/ configs/
+COPY scripts/ scripts/
+
+# Install dependencies with uv
+RUN uv pip install --system \
+    torch --index-url https://download.pytorch.org/whl/nightly/cu128
+RUN uv pip install --system \
+    tensorrt-llm transformers accelerate nvidia-ml-py pandas pydantic
+RUN uv pip install --system -e .
+
+# Default: print help
+CMD ["python", "scripts/run_tier2_trtllm.py", "--help"]

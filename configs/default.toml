@@ -1,0 +1,49 @@
+# Default benchmark configuration
+
+[model]
+id = "Qwen/Qwen3-4B-Instruct-2507"
+output_tokens = 128
+
+[run]
+num_warmup = 5
+num_iterations = 20
+
+[tier1]
+precisions = ["fp16", "fp8"]
+backends = ["hf-eager", "hf-sdpa", "hf-compile"]
+prompt_lengths = ["short", "medium", "long"]
+
+# Batch sizes per precision (overridden by CLI --batch-sizes)
+[tier1.batch_sizes]
+fp16 = [1, 4, 8]
+fp8 = [1, 4, 8, 16, 32]
+
+[tier2]
+precisions = ["fp16", "fp8"]
+backends = ["vllm", "sglang", "trtllm", "exllamav2"]
+prompt_lengths = ["short", "medium", "long"]
+num_iterations = 10
+
+# Batch sizes per precision for Tier 2 engines
+[tier2.batch_sizes]
+fp16 = [1, 4, 8]
+fp8 = [1, 8, 32, 64]
+
+# Engine-specific defaults
+[tier2.vllm]
+enforce_eager = true
+max_model_len = 2048
+gpu_memory_utilization = 0.85
+
+[tier2.sglang]
+disable_cuda_graph = true
+mem_fraction_static = 0.85
+
+[tier2.trtllm]
+max_input_len = 2048
+max_output_len = 256
+
+[tier2.exllamav2]
+# INT4-GPTQ only, batch=1 only (experimental)
+precision = "int4-gptq"
+batch_sizes = [1]
