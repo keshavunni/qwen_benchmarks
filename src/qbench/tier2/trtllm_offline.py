@@ -1,105 +1,62 @@
 """Tier 2 — TensorRT-LLM offline inference backend.
 
-Requires an engine build step (HF checkpoint -> TRT-LLM checkpoint -> TRT engine).
-Engines are cached in ``data/trtllm_engines/<precision>/`` to avoid expensive rebuilds.
+TRT-LLM 1.0+ uses a PyTorch backend that loads directly from HuggingFace
+checkpoints — no separate engine build/save step needed.
 """
 
 from __future__ import annotations
-
-from pathlib import Path
 
 from ..config import BenchmarkConfig, Precision
 from ..metrics import BenchmarkResult, GenerateOutput
 from ..runner import run_benchmark
 from . import estimate_model_vram, measure_vram_nvml
 
-# Default cache directory for built engines
-ENGINE_CACHE_DIR = Path(__file__).resolve().parents[3] / "data" / "trtllm_engines"
-
 
 def _max_batch_for_precision(precision: Precision) -> int:
-    """Conservative max batch size for engine build on 12GB VRAM."""
+    """Conservative max batch size for 12GB VRAM."""
     if precision == Precision.FP8:
         return 64
     return 8
 
 
-def build_engine(
+def load(
     config: BenchmarkConfig,
-    output_dir: Path | None = None,
-    max_input_len: int = 2048,
-    max_output_len: int = 256,
-) -> Path:
-    """Build a TRT-LLM engine from a HuggingFace checkpoint.
+    engine_dir=None,
+    auto_build: bool = True,
+) -> tuple:
+    """Load a TRT-LLM model directly from HuggingFace.
 
-    Skips the build if the engine directory already exists and contains
-    a valid engine file.
+    Returns (llm, model_vram_mb).
     """
-    from tensorrt_llm import BuildConfig
-    from tensorrt_llm._torch import LLM as TrtLLM
+    from tensorrt_llm import LLM as TrtLLM
 
-    precision = config.precision
-    engine_dir = output_dir or (ENGINE_CACHE_DIR / precision.value)
-
-    # Check for cached engine
-    if engine_dir.exists() and (any(engine_dir.glob("*.engine")) or any(engine_dir.glob("rank*"))):
-        print(f"  Using cached TRT-LLM engine: {engine_dir}")
-        return engine_dir
-
-    engine_dir.mkdir(parents=True, exist_ok=True)
     model_id = config.get_model_id()
-    max_batch = _max_batch_for_precision(precision)
-
-    print(f"  Building TRT-LLM engine for {model_id} ({precision.value})...")
-    print(f"  max_batch_size={max_batch}, max_input_len={max_input_len}")
-
-    build_config = BuildConfig(
-        max_batch_size=max_batch,
-        max_input_len=max_input_len,
-        max_seq_len=max_input_len + max_output_len,
-    )
+    max_batch = _max_batch_for_precision(config.precision)
 
     dtype = "float16"
-    if precision == Precision.FP8:
+    if config.precision == Precision.FP8:
         dtype = "fp8"
+
+    vram_before = measure_vram_nvml()
 
     llm = TrtLLM(
         model=model_id,
         dtype=dtype,
-        build_config=build_config,
+        max_batch_size=max_batch,
+        max_input_len=2048,
+        max_seq_len=2048 + 256,
     )
-    llm.save(str(engine_dir))
-    del llm
-
-    print(f"  Engine saved to: {engine_dir}")
-    return engine_dir
-
-
-def load(
-    config: BenchmarkConfig,
-    engine_dir: Path | None = None,
-    auto_build: bool = True,
-) -> tuple:
-    """Load a TRT-LLM engine. Builds it first if needed.
-
-    Returns (llm, model_vram_mb).
-    """
-    from tensorrt_llm._torch import LLM as TrtLLM
-
-    resolved_dir = engine_dir or (ENGINE_CACHE_DIR / config.precision.value)
-
-    # Build if directory doesn't exist or is empty
-    if auto_build and (not resolved_dir.exists() or not any(resolved_dir.iterdir())):
-        resolved_dir = build_engine(config, resolved_dir)
-
-    vram_before = measure_vram_nvml()
-
-    llm = TrtLLM(model=str(resolved_dir))
 
     vram_after = measure_vram_nvml()
     model_vram_mb = estimate_model_vram(vram_before, vram_after)
 
     return llm, model_vram_mb
+
+
+def build_engine(config: BenchmarkConfig, output_dir=None):
+    """No-op for TRT-LLM 1.0+ PyTorch backend (kept for script compatibility)."""
+    print("  TRT-LLM 1.0+ uses PyTorch backend — no separate engine build needed.")
+    return None
 
 
 def run(

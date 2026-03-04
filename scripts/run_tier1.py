@@ -187,3 +187,8 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+  docker run --gpus all --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 -v $(pwd)/results:/workspace/qbench/results -v $(pwd)/data:/workspace/qbench/data -v ~/.cache/huggingface:/root/.cache/huggingface qbench-trtllm python scripts/run_tier2_trtllm.py --precision fp16 fp8
+
+  This will run the default TIER2_BATCH_SIZES — FP16: [1, 4, 8] and FP8: [1, 8, 32, 64] — across all prompt lengths, which matches your vLLM runs for a direct
+  comparison.
