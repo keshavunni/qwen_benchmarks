@@ -25,6 +25,7 @@ class Backend(str, Enum):
     TRTLLM = "trtllm"
     SGLANG = "sglang"
     EXLLAMAV2 = "exllamav2"
+    CUBLAS_GEMM = "cublas-gemm"
 
 
 class PromptLength(str, Enum):
