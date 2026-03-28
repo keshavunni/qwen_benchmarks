@@ -5,7 +5,8 @@
       "Bash(pip show:*)",
       "Bash(python -c:*)",
       "Bash(chmod:*)",
-      "Bash(UV_HTTP_TIMEOUT=300 bash:*)"
+      "Bash(UV_HTTP_TIMEOUT=300 bash:*)",
+      "Read(//home/keshav/Projects/benchmarks/qwen_benchmarks/**)"
     ],
     "additionalDirectories": [
       "/home/keshav/Projects/benchmarks/qwen_benchmarks"
