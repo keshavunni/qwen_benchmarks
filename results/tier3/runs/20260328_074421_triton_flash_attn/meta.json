@@ -1,0 +1,49 @@
+{
+  "run_id": "20260328_074421_triton_flash_attn",
+  "tier": "tier3",
+  "timestamp": "2026-03-28T07:44:21.831390+00:00",
+  "settings": {
+    "configs": [
+      "b1_s512",
+      "b1_s1024",
+      "b1_s2048",
+      "b1_s4096",
+      "b4_s512",
+      "b4_s1024",
+      "b4_s2048",
+      "b8_s512",
+      "b8_s1024",
+      "b8_s2048",
+      "b16_s512",
+      "b16_s1024",
+      "b16_s2048",
+      "b32_s512",
+      "b32_s1024",
+      "b32_s2048"
+    ],
+    "iterations": 100,
+    "warmup": 20,
+    "with_sdpa": true
+  },
+  "environment": {
+    "host": {
+      "hostname": "keshav-PC",
+      "os": "Linux",
+      "os_version": "6.8.0-100-generic",
+      "python": "3.10.12"
+    },
+    "torch": {
+      "version": "2.11.0.dev20260213+cu128",
+      "cuda_version": "12.8",
+      "cudnn_version": "91701"
+    },
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 5070",
+      "compute_capability": "12.0",
+      "sm": "sm_120",
+      "total_memory_mb": 11772,
+      "driver_version": "580.126.09"
+    },
+    "transformers_version": "5.1.0"
+  }
+}
