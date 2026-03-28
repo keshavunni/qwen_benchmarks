@@ -25,6 +25,7 @@ class Backend(str, Enum):
     TRTLLM = "trtllm"
     SGLANG = "sglang"
     EXLLAMAV2 = "exllamav2"
+    MODULAR = "modular"
     CUBLAS_GEMM = "cublas-gemm"
 
 
@@ -70,6 +71,7 @@ BATCH_SIZES: dict[Precision, list[int]] = {
 # Tier 2 batch sizes — different from Tier 1 to match engine sweet spots
 TIER2_BATCH_SIZES: dict[Precision, list[int]] = {
     Precision.FP16: [1, 4, 8],
+    Precision.BF16: [1, 4, 8],
     Precision.FP8: [1, 8, 32, 64],
 }
 

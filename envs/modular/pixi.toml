@@ -1,0 +1,12 @@
+[project]
+name = "qbench-modular"
+channels = ["https://conda.modular.com/max-nightly/", "conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+modular = "*"
+python = "3.10.*"
+pynvml = "*"
+pydantic = ">=2.0"
+pandas = "*"
+huggingface_hub = ">=0.34.0,<1.0"

@@ -1,0 +1,33 @@
+{
+  "run_id": "20260312_080143_modular",
+  "tier": "tier2",
+  "timestamp": "2026-03-12T08:01:43.198112+00:00",
+  "settings": {
+    "engine": "modular",
+    "precisions": [
+      "bf16"
+    ],
+    "prompt_lengths": [
+      "short"
+    ],
+    "batch_sizes": {
+      "bf16": [
+        1
+      ]
+    },
+    "iterations": 1,
+    "warmup": 0,
+    "output_tokens": 128,
+    "max_length": 2048,
+    "quantization_encoding": null
+  },
+  "environment": {
+    "host": {
+      "hostname": "keshav-PC",
+      "os": "Linux",
+      "os_version": "6.8.0-100-generic",
+      "python": "3.10.20"
+    },
+    "transformers_version": "4.57.6"
+  }
+}

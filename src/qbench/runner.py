@@ -5,11 +5,43 @@ from __future__ import annotations
 import time
 from typing import Callable
 
-import torch
-
 from .config import BenchmarkConfig
 from .gpu_monitor import GPUMonitor
 from .metrics import BenchmarkResult, GenerateOutput, compute_latency_stats
+
+# -- torch compatibility layer --
+# Backends like Modular MAX run without torch in the environment.
+# These helpers keep the runner working in both cases.
+try:
+    import torch
+
+    _HAS_TORCH_CUDA = torch.cuda.is_available()
+except ImportError:
+    torch = None  # type: ignore[assignment]
+    _HAS_TORCH_CUDA = False
+
+_TORCH_OOM_ERROR = torch.cuda.OutOfMemoryError if _HAS_TORCH_CUDA else None
+
+
+def _cuda_sync() -> None:
+    if _HAS_TORCH_CUDA:
+        torch.cuda.synchronize()
+
+
+def _cuda_reset_peak() -> None:
+    if _HAS_TORCH_CUDA:
+        torch.cuda.reset_peak_memory_stats()
+
+
+def _cuda_peak_mb() -> float:
+    if _HAS_TORCH_CUDA:
+        return torch.cuda.max_memory_allocated() / (1024**2)
+    return 0.0
+
+
+def _cuda_empty_cache() -> None:
+    if _HAS_TORCH_CUDA:
+        torch.cuda.empty_cache()
 
 
 def run_benchmark(
@@ -40,8 +72,8 @@ def run_benchmark(
         # -- warmup --
         for _ in range(config.num_warmup):
             generate_fn()
-        torch.cuda.synchronize()
-        torch.cuda.reset_peak_memory_stats()
+        _cuda_sync()
+        _cuda_reset_peak()
 
         # -- start monitoring --
         gpu_monitor.start()
@@ -53,10 +85,10 @@ def run_benchmark(
         overall_start = time.perf_counter()
 
         for _ in range(config.num_iterations):
-            torch.cuda.synchronize()
+            _cuda_sync()
             t0 = time.perf_counter()
             result = generate_fn()
-            torch.cuda.synchronize()
+            _cuda_sync()
             t1 = time.perf_counter()
 
             latencies_ms.append((t1 - t0) * 1000)
@@ -73,7 +105,7 @@ def run_benchmark(
         lat = compute_latency_stats(latencies_ms)
         ttft = compute_latency_stats(ttfts_ms)
         throughput = total_output_tokens / overall_time_s if overall_time_s > 0 else 0
-        vram_peak_torch = torch.cuda.max_memory_allocated() / (1024**2)
+        vram_peak_torch = _cuda_peak_mb()
         vram_peak = max(vram_peak_torch, gpu_stats.mem_peak_mb)
         power_avg = gpu_stats.power_avg_w
         energy_per_token = (
@@ -100,21 +132,20 @@ def run_benchmark(
             num_iterations=config.num_iterations,
         )
 
-    except torch.cuda.OutOfMemoryError:
-        gpu_monitor.stop()
-        vram_at_oom = torch.cuda.max_memory_allocated() / (1024**2)
-        torch.cuda.empty_cache()
-        return BenchmarkResult(
-            **base_kwargs,
-            vram_peak_mb=vram_at_oom,
-            vram_model_mb=model_vram_mb,
-            status="oom",
-            error_msg=f"CUDA OOM at {vram_at_oom:.0f} MB",
-        )
-
     except Exception as e:
         gpu_monitor.stop()
-        torch.cuda.empty_cache()
+        # Check for CUDA OOM (only when torch is available)
+        if _TORCH_OOM_ERROR is not None and isinstance(e, _TORCH_OOM_ERROR):
+            vram_at_oom = _cuda_peak_mb()
+            _cuda_empty_cache()
+            return BenchmarkResult(
+                **base_kwargs,
+                vram_peak_mb=vram_at_oom,
+                vram_model_mb=model_vram_mb,
+                status="oom",
+                error_msg=f"CUDA OOM at {vram_at_oom:.0f} MB",
+            )
+        _cuda_empty_cache()
         return BenchmarkResult(
             **base_kwargs,
             status="error",

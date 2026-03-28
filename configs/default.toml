@@ -20,7 +20,7 @@ fp8 = [1, 4, 8, 16, 32]
 
 [tier2]
 precisions = ["fp16", "fp8"]
-backends = ["vllm", "sglang", "trtllm", "exllamav2"]
+backends = ["vllm", "sglang", "trtllm", "exllamav2", "modular"]
 prompt_lengths = ["short", "medium", "long"]
 num_iterations = 10
 
@@ -42,6 +42,10 @@ mem_fraction_static = 0.85
 [tier2.trtllm]
 max_input_len = 2048
 max_output_len = 256
+
+[tier2.modular]
+max_length = 2048
+precision = "bf16"
 
 [tier2.exllamav2]
 # INT4-GPTQ only, batch=1 only (experimental)
