@@ -35,6 +35,9 @@ __triton_cache__/
 # Jupyter
 .ipynb_checkpoints/
 
+# External dependencies (cloned repos)
+.deps/
+
 # uv
 uv.lock
 
